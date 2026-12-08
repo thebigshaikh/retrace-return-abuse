@@ -1,0 +1,131 @@
+{
+  "split_stats": {
+    "total_rows": 40000,
+    "train_rows": 26000,
+    "cal_rows": 1303,
+    "test_rows": 1440,
+    "cal_leaked_removed": 4697,
+    "test_leaked_removed": 6560
+  },
+  "leakage_diagnostic": {
+    "random_split_pr_auc": 0.9573,
+    "strict_split_pr_auc": 0.9241,
+    "pr_auc_inflation_pts": 3.31,
+    "random_split_roc_auc": 0.9898,
+    "strict_split_roc_auc": 0.9834
+  },
+  "ablation_table": [
+    {
+      "stage": "1. Base Tabular GBDT (Order & Velocity Only)",
+      "pr_auc": 0.5054,
+      "recall_at_0_5_fpr": 26.35,
+      "recall_at_1_0_fpr": 31.08,
+      "apparel_bracket_fpr_pct": 1.35
+    },
+    {
+      "stage": "2. + Physical Logistics Deltas",
+      "pr_auc": 0.5369,
+      "recall_at_0_5_fpr": 35.14,
+      "recall_at_1_0_fpr": 37.16,
+      "apparel_bracket_fpr_pct": 0.84
+    },
+    {
+      "stage": "3. + Session & Cross-Turn Text Signals",
+      "pr_auc": 0.7831,
+      "recall_at_0_5_fpr": 49.32,
+      "recall_at_1_0_fpr": 56.08,
+      "apparel_bracket_fpr_pct": 0.67
+    },
+    {
+      "stage": "4. + Causal Temporal Graph & Seq Drift",
+      "pr_auc": 0.8097,
+      "recall_at_0_5_fpr": 52.7,
+      "recall_at_1_0_fpr": 60.14,
+      "apparel_bracket_fpr_pct": 0.51
+    },
+    {
+      "stage": "5. Full RETRACE (+ Exoneration Signals)",
+      "pr_auc": 0.9232,
+      "recall_at_0_5_fpr": 75.0,
+      "recall_at_1_0_fpr": 79.73,
+      "apparel_bracket_fpr_pct": 0.0
+    }
+  ],
+  "conformal_audit": {
+    "target_alpha": 0.005,
+    "test_global_honest_fpr": 0.0031,
+    "test_apparel_bracket_fpr": 0.00337,
+    "test_conformal_abuse_recall": 0.6284,
+    "group_thresholds": {
+      "APPAREL_BRACKET": 0.0792,
+      "GENERAL": 0.795
+    }
+  },
+  "adaptive_conformal_online": {
+    "target_alpha": 0.005,
+    "empirical_honest_fpr": 0.00542,
+    "abuse_recall": 0.7027,
+    "final_alpha_t": 0.00392
+  },
+  "financial_comparison_per_10k": {
+    "static_rules_engine": {
+      "gross_fraud_recovered_per_10k": 16552.27,
+      "ops_cost_per_10k": 2440.97,
+      "honest_churn_cost_per_10k": 15760.45,
+      "net_dollars_saved_per_10k": -1649.15,
+      "action_distribution": {
+        "INSTANT_REFUND": 1403,
+        "WAREHOUSE_SCAN_HOLD": 0,
+        "PHOTO_ID_STEP_UP": 0,
+        "MANUAL_INVESTIGATOR_HOLD": 37
+      }
+    },
+    "binary_ml_p50": {
+      "gross_fraud_recovered_per_10k": 53452.51,
+      "ops_cost_per_10k": 3298.61,
+      "honest_churn_cost_per_10k": 3465.68,
+      "net_dollars_saved_per_10k": 46688.22,
+      "action_distribution": {
+        "INSTANT_REFUND": 1390,
+        "WAREHOUSE_SCAN_HOLD": 0,
+        "PHOTO_ID_STEP_UP": 0,
+        "MANUAL_INVESTIGATOR_HOLD": 50
+      }
+    },
+    "retrace_ltv_conformal_policy": {
+      "gross_fraud_recovered_per_10k": 131212.26,
+      "ops_cost_per_10k": 6651.04,
+      "honest_churn_cost_per_10k": 3026.98,
+      "net_dollars_saved_per_10k": 121534.24,
+      "action_distribution": {
+        "INSTANT_REFUND": 1236,
+        "WAREHOUSE_SCAN_HOLD": 73,
+        "PHOTO_ID_STEP_UP": 54,
+        "MANUAL_INVESTIGATOR_HOLD": 77
+      }
+    }
+  },
+  "sample_neuro_symbolic_proof": {
+    "order_id": "ORD_0009593",
+    "recommended_action": "PHOTO_ID_STEP_UP",
+    "calibrated_abuse_probability": 0.999,
+    "symbolic_contradictions": [],
+    "corroborating_risk_proofs": [
+      {
+        "rule_id": "SYM-LOG-03",
+        "type": "DROPOFF_GEOHASH_DIVERGENCE",
+        "proof": "Return parcel inducted 192.0 km from original delivery address (consolidation/reseller hub anomaly).",
+        "telemetry_refs": {
+          "dropoff_geohash_div_km": 191.97
+        }
+      }
+    ],
+    "honest_shopper_exonerations": [],
+    "top_model_attributions": [],
+    "audit_metadata": {
+      "telemetry_sha256_prefix": "5b9173a198494bbe",
+      "zero_hallucination_verified": true,
+      "verification_mode": "NEURO_SYMBOLIC_DETERMINISTIC"
+    }
+  }
+}
