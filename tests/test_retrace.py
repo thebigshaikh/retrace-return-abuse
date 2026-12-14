@@ -49,4 +49,22 @@ def test_neuro_symbolic_weight_contradiction():
     rule_ids = [c["rule_id"] for c in proof["symbolic_contradictions"]]
     assert "SYM-PHY-01" in rule_ids
     assert "SYM-LOG-02" in rule_ids
-    assert proof["audit_metadata"]["zero_hallucination_verified"] is True
+    assert proof["audit_metadata"]["deterministic_rule_verified"] is True
+
+
+def test_conformal_small_group_is_not_certified():
+    # alpha = 0.005 needs >= 199 calibration examples for a finite threshold.
+    # Below that the controller must not fall back to the max calibration score
+    # (which yields FPR ~ 1/(n+1) > alpha); it uses the parent group instead.
+    rng = np.random.default_rng(0)
+    assert MondrianConformalRiskController.min_calibration_size(0.005) == 199
+    assert np.isinf(MondrianConformalRiskController._conformal_quantile(rng.random(100), 0.005))
+
+    n_big, n_small = 3000, 100
+    probs = rng.random(n_big + n_small)
+    y = np.zeros(n_big + n_small, dtype=int)
+    groups = np.array(["A_FIRST"] * n_big + ["A_HIST"] * n_small)
+    parents = np.array(["A"] * (n_big + n_small))
+    ctrl = MondrianConformalRiskController(alpha=0.005).fit(probs, y, groups, parent_groups=parents)
+    assert ctrl.fallback_groups_ == {"A_HIST": "parent:A"}
+    assert ctrl.group_thresholds_["A_HIST"] == ctrl._conformal_quantile(probs, 0.005)

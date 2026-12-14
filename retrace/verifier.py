@@ -177,7 +177,7 @@ class NeuroSymbolicVerifier:
             "top_model_attributions": top_shap_signals or [],
             "audit_metadata": {
                 "telemetry_sha256_prefix": snapshot_hash,
-                "zero_hallucination_verified": True,
-                "verification_mode": "NEURO_SYMBOLIC_DETERMINISTIC",
+                "deterministic_rule_verified": True,
+                "verification_mode": "DETERMINISTIC_SYMBOLIC_RULES",
             },
         }

@@ -7,12 +7,51 @@
     "cal_leaked_removed": 3501,
     "test_leaked_removed": 4840
   },
+  "base_anchor_results": {
+    "pr_auc": 0.5446,
+    "recall_at_0_5_fpr": 33.59,
+    "leakage_diagnostic_base": {
+      "random_split_pr_auc": 0.5607,
+      "strict_split_pr_auc": 0.5481,
+      "pr_auc_inflation_pts": 1.26,
+      "random_split_roc_auc": 0.8078,
+      "strict_split_roc_auc": 0.7923
+    },
+    "conformal_audit": {
+      "target_alpha": 0.005,
+      "test_global_honest_fpr": 0.00388,
+      "test_apparel_bracket_fpr": 0.00592,
+      "test_conformal_abuse_recall": 0.3359,
+      "group_thresholds": {
+        "APPAREL_BRACKET": 0.3076,
+        "GENERAL": 0.6225
+      }
+    },
+    "adaptive_conformal_online": {
+      "target_alpha": 0.005,
+      "empirical_honest_fpr": 0.00484,
+      "abuse_recall": 0.3359,
+      "final_alpha_t": 0.00532
+    },
+    "ltv_conformal_financial_per_10k": {
+      "gross_fraud_recovered_per_10k": 130268.34,
+      "ops_cost_per_10k": 7584.05,
+      "honest_churn_cost_per_10k": 15868.4,
+      "net_dollars_saved_per_10k": 106815.89,
+      "action_distribution": {
+        "INSTANT_REFUND": 779,
+        "WAREHOUSE_SCAN_HOLD": 299,
+        "PHOTO_ID_STEP_UP": 39,
+        "MANUAL_INVESTIGATOR_HOLD": 43
+      }
+    }
+  },
   "leakage_diagnostic": {
-    "random_split_pr_auc": 0.9499,
-    "strict_split_pr_auc": 0.9295,
-    "pr_auc_inflation_pts": 2.04,
-    "random_split_roc_auc": 0.9888,
-    "strict_split_roc_auc": 0.9829
+    "random_split_pr_auc": 0.688,
+    "strict_split_pr_auc": 0.6271,
+    "pr_auc_inflation_pts": 6.08,
+    "random_split_roc_auc": 0.875,
+    "strict_split_roc_auc": 0.824
   },
   "ablation_table": [
     {
@@ -24,48 +63,82 @@
     },
     {
       "stage": "2. + Physical Logistics Deltas",
-      "pr_auc": 0.5665,
-      "recall_at_0_5_fpr": 35.16,
-      "recall_at_1_0_fpr": 36.72,
+      "pr_auc": 0.6127,
+      "recall_at_0_5_fpr": 38.28,
+      "recall_at_1_0_fpr": 40.62,
       "apparel_bracket_fpr_pct": 0.0
     },
     {
       "stage": "3. + Session & Cross-Turn Text Signals",
-      "pr_auc": 0.838,
-      "recall_at_0_5_fpr": 55.47,
-      "recall_at_1_0_fpr": 60.16,
+      "pr_auc": 0.6047,
+      "recall_at_0_5_fpr": 36.72,
+      "recall_at_1_0_fpr": 42.19,
       "apparel_bracket_fpr_pct": 0.0
     },
     {
       "stage": "4. + Causal Temporal Graph & Seq Drift",
-      "pr_auc": 0.832,
-      "recall_at_0_5_fpr": 58.59,
-      "recall_at_1_0_fpr": 62.5,
+      "pr_auc": 0.6242,
+      "recall_at_0_5_fpr": 37.5,
+      "recall_at_1_0_fpr": 42.97,
       "apparel_bracket_fpr_pct": 0.0
     },
     {
       "stage": "5. Full RETRACE (+ Exoneration Signals)",
-      "pr_auc": 0.933,
-      "recall_at_0_5_fpr": 72.66,
-      "recall_at_1_0_fpr": 79.69,
+      "pr_auc": 0.6229,
+      "recall_at_0_5_fpr": 38.28,
+      "recall_at_1_0_fpr": 42.97,
       "apparel_bracket_fpr_pct": 0.0
+    }
+  ],
+  "sensitivity_sweep": [
+    {
+      "signal_strength_gamma": 0.0,
+      "pr_auc": 0.5209,
+      "recall_at_0_5_fpr": 32.81,
+      "aci_empirical_honest_fpr": 0.00388,
+      "aci_abuse_recall": 0.3281,
+      "net_dollars_saved_per_10k": 108138.28
+    },
+    {
+      "signal_strength_gamma": 0.35,
+      "pr_auc": 0.5785,
+      "recall_at_0_5_fpr": 36.72,
+      "aci_empirical_honest_fpr": 0.00484,
+      "aci_abuse_recall": 0.3672,
+      "net_dollars_saved_per_10k": 112374.86
+    },
+    {
+      "signal_strength_gamma": 0.65,
+      "pr_auc": 0.6229,
+      "recall_at_0_5_fpr": 38.28,
+      "aci_empirical_honest_fpr": 0.00484,
+      "aci_abuse_recall": 0.3828,
+      "net_dollars_saved_per_10k": 113014.48
+    },
+    {
+      "signal_strength_gamma": 1.0,
+      "pr_auc": 0.6622,
+      "recall_at_0_5_fpr": 32.81,
+      "aci_empirical_honest_fpr": 0.00484,
+      "aci_abuse_recall": 0.3672,
+      "net_dollars_saved_per_10k": 116097.58
     }
   ],
   "conformal_audit": {
     "target_alpha": 0.005,
-    "test_global_honest_fpr": 0.0,
+    "test_global_honest_fpr": 0.00194,
     "test_apparel_bracket_fpr": 0.0,
-    "test_conformal_abuse_recall": 0.5547,
+    "test_conformal_abuse_recall": 0.2891,
     "group_thresholds": {
-      "APPAREL_BRACKET": 0.745,
-      "GENERAL": 0.961
+      "APPAREL_BRACKET": 0.6293,
+      "GENERAL": 0.5638
     }
   },
   "adaptive_conformal_online": {
     "target_alpha": 0.005,
-    "empirical_honest_fpr": 0.00291,
-    "abuse_recall": 0.7109,
-    "final_alpha_t": 0.00932
+    "empirical_honest_fpr": 0.00484,
+    "abuse_recall": 0.3828,
+    "final_alpha_t": 0.00532
   },
   "financial_comparison_per_10k": {
     "static_rules_engine": {
@@ -93,38 +166,29 @@
       }
     },
     "retrace_ltv_conformal_policy": {
-      "gross_fraud_recovered_per_10k": 148143.42,
-      "ops_cost_per_10k": 7015.09,
-      "honest_churn_cost_per_10k": 3348.07,
-      "net_dollars_saved_per_10k": 137780.27,
+      "gross_fraud_recovered_per_10k": 131907.35,
+      "ops_cost_per_10k": 6601.29,
+      "honest_churn_cost_per_10k": 12291.58,
+      "net_dollars_saved_per_10k": 113014.48,
       "action_distribution": {
-        "INSTANT_REFUND": 992,
-        "WAREHOUSE_SCAN_HOLD": 49,
-        "PHOTO_ID_STEP_UP": 54,
-        "MANUAL_INVESTIGATOR_HOLD": 65
+        "INSTANT_REFUND": 835,
+        "WAREHOUSE_SCAN_HOLD": 239,
+        "PHOTO_ID_STEP_UP": 50,
+        "MANUAL_INVESTIGATOR_HOLD": 36
       }
     }
   },
   "sample_neuro_symbolic_proof": {
-    "order_id": "ORD_0005449",
+    "order_id": "ORD_0011760",
     "recommended_action": "MANUAL_INVESTIGATOR_HOLD",
-    "calibrated_abuse_probability": 1.0,
+    "calibrated_abuse_probability": 0.9959,
     "symbolic_contradictions": [
-      {
-        "rule_id": "SYM-PHY-01",
-        "type": "PHYSICAL_WEIGHT_DEFICIT",
-        "proof": "Carrier inbound acceptance weight (0.453 kg) is 85.7% below warehouse outbound manifest (3.168 kg).",
-        "telemetry_refs": {
-          "warehouse_manifest_kg": 3.168,
-          "carrier_inbound_kg": 0.453
-        }
-      },
       {
         "rule_id": "SYM-VIS-05",
         "type": "DUPLICATE_DAMAGE_PHOTO_HASH",
-        "proof": "Uploaded damage photo perceptual hash matches 5 distinct customer accounts.",
+        "proof": "Uploaded damage photo perceptual hash matches 2 distinct customer accounts.",
         "telemetry_refs": {
-          "photo_phash_cluster_size": 5
+          "photo_phash_cluster_size": 2
         }
       }
     ],
@@ -132,9 +196,9 @@
     "honest_shopper_exonerations": [],
     "top_model_attributions": [],
     "audit_metadata": {
-      "telemetry_sha256_prefix": "2c0ce85428cd7f8c",
-      "zero_hallucination_verified": true,
-      "verification_mode": "NEURO_SYMBOLIC_DETERMINISTIC"
+      "telemetry_sha256_prefix": "135290bc40a06950",
+      "deterministic_rule_verified": true,
+      "verification_mode": "DETERMINISTIC_SYMBOLIC_RULES"
     }
   }
 }

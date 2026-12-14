@@ -25,11 +25,21 @@ class MondrianConformalRiskController:
         self.group_thresholds_: Dict[str, float] = {}
 
     @staticmethod
+    def min_calibration_size(alpha: float) -> int:
+        """Smallest n for which ceil((n + 1)(1 - alpha)) <= n, i.e. a finite threshold
+        with the finite-sample guarantee exists (199 for alpha = 0.005)."""
+        return int(np.ceil((1.0 - alpha) / alpha - 1e-9))
+
+    @staticmethod
     def _conformal_quantile(scores: np.ndarray, alpha: float) -> float:
+        """Split-conformal threshold. Returns +inf when the calibration set is too small
+        for any finite threshold to guarantee FPR <= alpha. (Clipping the quantile level
+        to 1.0 and using the maximum score instead gives FPR up to 1/(n+1) > alpha.)"""
         n = len(scores)
-        if n == 0:
-            return 1.0
-        level = min(1.0, np.ceil((n + 1) * (1.0 - alpha)) / n)
+        k = int(np.ceil((n + 1) * (1.0 - alpha) - 1e-9))
+        if n == 0 or k > n:
+            return float("inf")
+        level = k / n
         return float(np.quantile(scores, level, method="higher"))
 
     def fit(
@@ -37,20 +47,46 @@ class MondrianConformalRiskController:
         cal_probs: np.ndarray,
         cal_y: np.ndarray,
         cal_groups: Optional[np.ndarray] = None,
+        parent_groups: Optional[np.ndarray] = None,
     ) -> "MondrianConformalRiskController":
+        """Fit per-group thresholds on legitimate calibration returns.
+
+        A group with fewer than `min_calibration_size(alpha)` legitimate calibration
+        examples cannot be certified on its own. It falls back to its parent group's
+        threshold (`parent_groups`, aligned with `cal_groups`) when the parent is large
+        enough, otherwise to the global threshold. Fallbacks are listed in
+        `fallback_groups_`.
+        """
         legit_mask = cal_y == 0
+        n_min = self.min_calibration_size(self.alpha)
         self.global_threshold_ = self._conformal_quantile(cal_probs[legit_mask], self.alpha)
 
         self.group_thresholds_ = {}
+        self.fallback_groups_ = {}
         if cal_groups is not None:
+            cal_groups = np.asarray(cal_groups).astype(str)
+            parent_thr = {}
+            parent_of = {}
+            if parent_groups is not None:
+                parent_groups = np.asarray(parent_groups).astype(str)
+                for p in np.unique(parent_groups):
+                    p_mask = legit_mask & (parent_groups == p)
+                    parent_thr[p] = (
+                        self._conformal_quantile(cal_probs[p_mask], self.alpha)
+                        if p_mask.sum() >= n_min else self.global_threshold_
+                    )
+                for g, p in zip(cal_groups, parent_groups):
+                    parent_of.setdefault(g, p)
             for g in np.unique(cal_groups):
                 g_mask = legit_mask & (cal_groups == g)
-                if g_mask.sum() >= 30:
-                    self.group_thresholds_[str(g)] = self._conformal_quantile(
-                        cal_probs[g_mask], self.alpha
-                    )
+                if g_mask.sum() >= n_min:
+                    self.group_thresholds_[g] = self._conformal_quantile(cal_probs[g_mask], self.alpha)
+                elif g in parent_of:
+                    self.group_thresholds_[g] = parent_thr[parent_of[g]]
+                    self.fallback_groups_[g] = f"parent:{parent_of[g]}"
                 else:
-                    self.group_thresholds_[str(g)] = self.global_threshold_
+                    self.group_thresholds_[g] = self.global_threshold_
+                    self.fallback_groups_[g] = "global"
         return self
 
     def get_thresholds(self, groups: Optional[np.ndarray] = None) -> np.ndarray:

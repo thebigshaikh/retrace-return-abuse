@@ -2,6 +2,17 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+py27venv/
 .env
 *.csv
 .DS_Store
+
+# IDE
+.idea/
+.vscode/
+
+# Manuscript drafts (kept out of the repo)
+paper/
+
+# Per-seed checkpoints; the merged runs.json files are kept
+results/*/seeds/
