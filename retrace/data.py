@@ -30,9 +30,12 @@ def load_or_generate_dataset(
     order's label is drawn independently of its account with the same overall rate
     and abuse-type mix, so account history carries no information about abuse.
     """
-    if local_csv_path and os.path.exists(local_csv_path):
-        df = pd.read_csv(local_csv_path)
-        return _standardize_columns(df, seed=seed)
+    if local_csv_path:
+        if not os.path.exists(local_csv_path):
+            raise FileNotFoundError(f"CSV not found: {local_csv_path}")
+        df = _standardize_columns(pd.read_csv(local_csv_path), seed=seed)
+        df.attrs["source"] = "csv"
+        return df
 
     if use_kaggle:
         try:
@@ -42,14 +45,17 @@ def load_or_generate_dataset(
             )
             csv_files = glob.glob(os.path.join(path, "*.csv"))
             if csv_files:
-                df = pd.read_csv(csv_files[0])
-                return _standardize_columns(df, seed=seed)
+                df = _standardize_columns(pd.read_csv(csv_files[0]), seed=seed)
+                df.attrs["source"] = "csv"
+                return df
         except Exception as exc:
             print(f"[RETRACE] Kaggle download unavailable ({exc}); using calibrated synthetic generator.")
 
-    return _generate_calibrated_longitudinal_dataset(
+    df = _generate_calibrated_longitudinal_dataset(
         n_rows=n_rows, seed=seed, abuse_persistence=abuse_persistence
     )
+    df.attrs["source"] = "synthetic"
+    return df
 
 
 def _standardize_columns(df: pd.DataFrame, seed: int = 42) -> pd.DataFrame:
@@ -58,9 +64,14 @@ def _standardize_columns(df: pd.DataFrame, seed: int = 42) -> pd.DataFrame:
     df = df.copy()
     n = len(df)
 
-    label_col = next((c for c in ["abuse_type", "abuse_label", "label"] if c in df.columns), None)
+    label_col = next((c for c in ["abuse_type", "abuse_label", "label", "is_abuse"] if c in df.columns), None)
     if label_col is None:
-        raise KeyError("Expected an abuse_type or abuse_label column in dataset.")
+        raise KeyError("Expected an abuse_type, abuse_label, label or is_abuse column in dataset.")
+    missing = [c for c in ("order_date", "customer_id", "order_value", "product_category") if c not in df.columns]
+    if missing:
+        print(f"[RETRACE] WARNING: CSV has no {missing}; filling with random placeholders. "
+              "Temporal splits and history/graph features are meaningless without real "
+              "order_date and customer_id.")
     df["abuse_type"] = df[label_col].astype(str)
     labels_lower = df["abuse_type"].str.lower()
     df["is_abuse"] = (~labels_lower.str.contains("legit|normal|^0$")).astype(int)

@@ -2,7 +2,7 @@
 End-to-End RETRACE Benchmark, Base-Feature Anchor, and Sensitivity Sweep Orchestrator.
 """
 
-from typing import Dict, List, Tuple
+from typing import Dict, List, Tuple, Optional
 import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score
@@ -97,11 +97,23 @@ def run_full_benchmark(
     signal_strength: float = 0.65,
     sensitivity_gammas: Tuple[float, ...] = (0.0, 0.35, 0.65, 1.0),
     seed: int = 42,
+    synthetic_telemetry: Optional[bool] = None,
 ) -> Dict:
+    """Run the benchmark.
+
+    synthetic_telemetry: attach the simulated telemetry streams (weight deltas,
+    session/text signals, exoneration signals). These are generated FROM THE LABEL
+    via a latent z ~ N(gamma * y, 1), so they must never be added to real data that
+    you want to evaluate. Default: True for generated data, False for a CSV, in
+    which case only the telemetry columns already present in the CSV are used and
+    the gamma sensitivity sweep is skipped.
+    """
     # 1. Load base dataset once
     base_df = load_or_generate_dataset(
         local_csv_path=local_csv_path, use_kaggle=use_kaggle, n_rows=n_rows, seed=seed
     )
+    if synthetic_telemetry is None:
+        synthetic_telemetry = base_df.attrs.get("source") == "synthetic"
 
     base_cols = [
         "order_value", "account_age_days", "items_in_order", "days_to_return",
@@ -123,8 +135,17 @@ def run_full_benchmark(
         "apparel_size_bracket_ratio", "regional_carrier_exception_idx", "trailing_12m_net_margin"
     ]
 
+    if not synthetic_telemetry:
+        logistics_cols = [c for c in logistics_cols if c in base_df.columns]
+        session_text_cols = [c for c in session_text_cols if c in base_df.columns]
+        exoneration_cols = [c for c in exoneration_cols if c in base_df.columns]
+        sensitivity_gammas = ()
+
     def _build_full_df(gamma: float) -> Tuple[pd.DataFrame, List[str]]:
-        aug = augment_multi_signal_telemetry(base_df, signal_strength=gamma, seed=seed)
+        aug = (
+            augment_multi_signal_telemetry(base_df, signal_strength=gamma, seed=seed)
+            if synthetic_telemetry else base_df.copy()
+        )
         enc = CausalTemporalGraphSequenceEncoder(label_delay_days=14)
         gs = enc.transform(aug)
         full = pd.concat([aug.reset_index(drop=True), gs.reset_index(drop=True)], axis=1)
@@ -153,6 +174,8 @@ def run_full_benchmark(
     ltvs = test_df["predicted_ltv"].values if "predicted_ltv" in test_df.columns else np.full(len(test_df), 450.0)
 
     def _group_labels(d: pd.DataFrame) -> np.ndarray:
+        if "apparel_size_bracket_ratio" not in d.columns:
+            return np.full(len(d), "GENERAL")
         is_apparel_bracket = (
             d["product_category"].astype(str).isin(["Apparel", "Footwear"])
             & (d["apparel_size_bracket_ratio"] >= 0.45)
@@ -262,6 +285,8 @@ def run_full_benchmark(
     )
 
     return {
+        "data_source": base_df.attrs.get("source", "unknown"),
+        "synthetic_telemetry": bool(synthetic_telemetry),
         "split_stats": split_stats,
         "base_anchor_results": base_anchor_results,
         "leakage_diagnostic": leakage_report,

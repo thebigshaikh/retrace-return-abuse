@@ -22,6 +22,11 @@ def main():
     parser.add_argument("--rows", type=int, default=30000, help="Synthetic rows if CSV not provided")
     parser.add_argument("--alpha", type=float, default=0.005, help="Conformal honest-shopper FPR bound")
     parser.add_argument("--out", type=str, default="retrace_results.json", help="Output JSON path")
+    parser.add_argument("--seed", type=int, default=42, help="Random seed")
+    parser.add_argument(
+        "--synthetic-telemetry", action="store_true",
+        help="Add simulated telemetry to a CSV (demo only: it is generated from the label)",
+    )
     args = parser.parse_args()
 
     results = run_full_benchmark(
@@ -29,7 +34,10 @@ def main():
         use_kaggle=args.kaggle,
         n_rows=args.rows,
         alpha=args.alpha,
+        seed=args.seed,
+        synthetic_telemetry=True if args.synthetic_telemetry else None,
     )
+    print(f"Data source: {results['data_source']} | synthetic telemetry: {results['synthetic_telemetry']}")
 
     print("\n=== 1. STRICT TEMPORAL + ENTITY-DISJOINT SPLIT ===")
     print(json.dumps(results["split_stats"], indent=2))
