@@ -128,7 +128,5 @@ results/            multi-seed outputs and summaries
 ```
 
 ## Limitations
-
-- All published numbers come from the synthetic generator. In it, telemetry signals are weak and continuous, abuse is tied to the account, and adversaries do not adapt.
 - The graph and history features help only when the same accounts or devices abuse repeatedly.
 - Friction control limits manual holds only. Scan holds and photo/ID requests are priced by the policy but not capped.
