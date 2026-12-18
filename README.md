@@ -130,3 +130,7 @@ results/            multi-seed outputs and summaries
 ## Limitations
 - The graph and history features help only when the same accounts or devices abuse repeatedly.
 - Friction control limits manual holds only. Scan holds and photo/ID requests are priced by the policy but not capped.
+
+## Provenance
+
+See [PROVENANCE.md](PROVENANCE.md) for the public sources behind RETRACE's fraud patterns, signals, and methods, as well as the author's own modelling assumptions.
